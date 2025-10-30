@@ -1,0 +1,73 @@
+### Test 1: Basic request with default count (10)
+POST http://localhost:5000/hashtags
+Content-Type: application/json
+
+{
+  "text": "Exploring the beautiful landscapes of Brazil, from the Amazon rainforest to the stunning beaches of Rio de Janeiro",
+  "model": "llama3.2:3b"
+}
+
+### Test 2: Request with specific count
+POST http://localhost:5000/hashtags
+Content-Type: application/json
+
+{
+  "text": "Learning .NET 8 and building modern APIs with Minimal API and Ollama integration",
+  "count": 8,
+  "model": "llama3.2:3b"
+}
+
+### Test 3: Request with maximum count (30)
+POST http://localhost:5000/hashtags
+Content-Type: application/json
+
+{
+  "text": "Artificial Intelligence is transforming the world with machine learning, deep learning, neural networks, and natural language processing",
+  "count": 30,
+  "model": "llama3.2:3b"
+}
+
+### Test 4: Request with different model
+POST http://localhost:5000/hashtags
+Content-Type: application/json
+
+{
+  "text": "Cooking delicious Italian pasta with fresh ingredients",
+  "count": 5,
+  "model": "phi4-mini"
+}
+
+### Test 5: Invalid request - empty text (should return 400)
+POST http://localhost:5000/hashtags
+Content-Type: application/json
+
+{
+  "text": "",
+  "count": 5
+}
+
+### Test 6: Invalid request - count too high (should return 400)
+POST http://localhost:5000/hashtags
+Content-Type: application/json
+
+{
+  "text": "Testing validation",
+  "count": 50
+}
+
+### Test 7: Invalid request - count too low (should return 400)
+POST http://localhost:5000/hashtags
+Content-Type: application/json
+
+{
+  "text": "Testing validation",
+  "count": 0
+}
+
+### Test 8: Request without count (should default to 10)
+POST http://localhost:5000/hashtags
+Content-Type: application/json
+
+{
+  "text": "Technology trends in 2024: cloud computing, edge computing, and quantum computing"
+}
