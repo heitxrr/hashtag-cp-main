@@ -1,175 +1,109 @@
-# Hashtag Generator API
+# Gerador de Hashtags (Hashtag Generator)
 
-A Minimal API built with .NET 8+ that generates hashtags using Ollama's local LLM models.
+Projeto minimal em .NET 8 que expõe uma API HTTP simples para gerar hashtags a partir de um texto, usando um modelo local via Ollama.
 
-## Features
+## O que tem neste repositório
 
-- ✅ POST `/hashtags` endpoint for generating hashtags
-- ✅ Integration with Ollama REST API using structured outputs
-- ✅ Configurable hashtag count (default: 10, max: 30)
-- ✅ Support for multiple Ollama models
-- ✅ Automatic validation and deduplication
-- ✅ Comprehensive error handling
-- ✅ Swagger/OpenAPI documentation
+- `GeradorHashtags.cs` — implementação principal da Minimal API (.NET) com o endpoint POST `/hashtags`.
+- `GeradorHashtagsApi.csproj` — projeto .NET para compilar/rodar a API.
+- `hashtag-cp-main.sln` — solução .NET atualizada.
+- `teste-api.http` — arquivo de teste HTTP (ex: para usar no VS Code REST Client).
+- `demo.ps1` — script PowerShell interativo para facilitar o demo: checar modelos, iniciar Ollama, construir/rodar a API e enviar um teste.
+- `backup_old_files/` — cópias de segurança de arquivos originais (renomeados durante alterações).
 
-## Prerequisites
+## Pré-requisitos
 
-1. **.NET 8 SDK** installed
-2. **Ollama** running locally on `http://localhost:11434`
-3. Download a model (e.g., `llama3.2:3b`):
-   \`\`\`bash
-   ollama pull llama3.2:3b
-   \`\`\`
+- .NET (SDK) 8 instalado e disponível no PATH.
+- Ollama CLI e serviço local (https://ollama.ai).
+- PowerShell (Windows) para rodar o `demo.ps1` (opcional).
 
-## Getting Started
+Observação: o projeto usa por padrão o endpoint do Ollama em `http://localhost:11434` e o modelo padrão configurável via variável de ambiente `OLLAMA_MODEL`.
 
-### 1. Run the API
+## Variáveis de ambiente úteis
 
-\`\`\`bash
-dotnet run
-\`\`\`
+- `OLLAMA_URL` — URL base do serviço Ollama (padrão: `http://localhost:11434`).
+- `OLLAMA_MODEL` — nome do modelo a usar (ex.: `phi4-mini`).
 
-The API will start on `http://localhost:5000` (or `https://localhost:5001` for HTTPS).
-
-### 2. Test the API
-
-You can use the included `teste-api.http` file with VS Code REST Client extension, or use cURL:
-
-\`\`\`bash
-curl -X POST http://localhost:5000/hashtags \
-  -H "Content-Type: application/json" \
-  -d '{
-    "text": "Exploring the beautiful landscapes of Brazil",
-    "count": 8,
-    "model": "llama3.2:3b"
-  }'
-\`\`\`
-
-### 3. View API Documentation
-
-Open your browser and navigate to:
-- Swagger UI: `http://localhost:5000/swagger`
-
-## API Reference
-
-### POST /hashtags
-
-Generates hashtags based on the provided text.
-
-**Request Body:**
-\`\`\`json
-{
-  "text": "Your text here",
-  "count": 8,
-  "model": "llama3.2:3b"
-}
-\`\`\`
-
-**Parameters:**
-- `text` (required): The text to generate hashtags from
-- `count` (optional): Number of hashtags to generate (default: 10, max: 30)
-- `model` (optional): Ollama model to use (default: "llama3.2:3b")
-
-**Response (200 OK):**
-\`\`\`json
-{
-  "model": "llama3.2:3b",
-  "count": 8,
-  "hashtags": [
-    "#Brazil",
-    "#Travel",
-    "#Nature",
-    "#Adventure",
-    "#Landscape",
-    "#Photography",
-    "#Explore",
-    "#Beautiful"
-  ]
-}
-\`\`\`
-
-**Error Response (400 Bad Request):**
-\`\`\`json
-{
-  "error": "Text is required and cannot be empty."
-}
-\`\`\`
-
-## Validation Rules
-
-- Text cannot be empty
-- Count must be between 1 and 30
-- All hashtags start with `#`
-- No spaces in hashtags
-- No duplicate hashtags
-- Exactly N hashtags returned (or warning if fewer)
-
-## Supported Models
-
-Any Ollama model can be used. Popular options:
-- `llama3.2:3b` (recommended, lightweight)
-- `phi4-mini` (very fast)
-- `mistral:7b`
-- `gemma:7b`
-
-## Project Structure
-
-\`\`\`
-.
-├── GeradorHashtags.cs     # Main API implementation
-├── GeradorHashtagsApi.csproj
-├── appsettings.json
-├── teste-api.http         # HTTP test file
-└── README.md
-\`\`\`
-
-## Troubleshooting
-
-**Error: "Failed to connect to Ollama"**
-- Make sure Ollama is running: `ollama serve`
-- Verify it's accessible at `http://localhost:11434`
-
-**Error: "model not found"**
-- Pull the model first: `ollama pull llama3.2:3b`
-
-**Hashtags have spaces or duplicates**
-- The API automatically cleans and deduplicates hashtags
-- If issues persist, try a different model
-
-## License
-
-MIT
- 
-## Como usar o Ollama (Windows)
-
-1. Baixe e instale o Ollama para Windows a partir do site oficial (ou use o instalador fornecido pelo projeto Ollama).
-
-2. No PowerShell, puxe o modelo que deseja usar (exemplo):
+Você pode definir temporariamente na sessão PowerShell:
 
 ```powershell
-ollama pull llama3.2:3b
+$env:OLLAMA_URL = 'http://localhost:11434'
+$env:OLLAMA_MODEL = 'phi4-mini'
 ```
 
-3. Inicie o servidor Ollama local (padrão: porta 11434):
+## Como rodar (passo a passo)
+
+1) Verifique se o Ollama está instalado e rodando (ou inicie-o):
 
 ```powershell
+# listar modelos instalados
+ollama ls
+
+# iniciar servidor Ollama (se necessário)
 ollama serve
 ```
 
-4. Execute a API .NET (no diretório do projeto):
+2) (Opcional) Baixe um modelo se não existir (ex.: `phi4-mini`):
 
 ```powershell
-dotnet run
+ollama pull phi4-mini
 ```
 
-5. Teste o endpoint em PowerShell usando Invoke-RestMethod:
+3) Compilar o projeto:
 
 ```powershell
-$body = @{text = 'Explorando as belas paisagens do Brasil'; count = 8; model = 'llama3.2:3b'} | ConvertTo-Json
-Invoke-RestMethod -Uri http://localhost:5000/hashtags -Method Post -ContentType 'application/json' -Body $body
+dotnet build .\GeradorHashtagsApi.csproj -c Debug
 ```
 
-Notas:
-- Se o `dotnet build` falhar aqui, verifique se o .NET 8 SDK está instalado: https://aka.ms/dotnet/download
-- Se o servidor Ollama não estiver acessível, confirme que `ollama serve` está rodando e que a porta `11434` está aberta.
+4) Rodar a API (em outra janela de PowerShell, se quiser ver logs):
+
+```powershell
+dotnet run --project .\GeradorHashtagsApi.csproj
+```
+
+Por padrão a API ficará disponível em `http://localhost:5000` (Kestrel). O endpoint de interesse é `POST /hashtags`.
+
+5) Testar a API com um POST (exemplo em PowerShell):
+
+```powershell
+$body = @{ text='Explorando as belas paisagens do Brasil'; count=6; model='phi4-mini' } | ConvertTo-Json
+Invoke-WebRequest -Uri http://localhost:5000/hashtags -Method Post -ContentType 'application/json' -Body $body
+```
+
+Você deve receber um JSON com o formato:
+
+```json
+{
+	"model": "phi4-mini",
+	"count": 6,
+	"hashtags": ["#Exemplo1","#Exemplo2", ...],
+	"warning": null
+}
+```
+
+## Uso do `demo.ps1` (opcional, recomendado para gravação de vídeo)
+
+Execute o script interativo que ajuda a:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\demo.ps1
+```
+
+Ele verifica o Ollama, oferece baixar o modelo, pode iniciar `ollama serve` em nova janela, compila/roda a API em outra janela e envia um pedido de teste automaticamente.
+
+## Troubleshooting rápido
+
+- Erro "No .NET SDKs were found": instale o .NET SDK 8 a partir de https://dotnet.microsoft.com/ e confirme `dotnet --info`.
+- Erro de porta 11434 ocupada: encontre o PID com `netstat -ano | Select-String ":11434"` e finalize (`taskkill /PID <pid> /F`).
+- Se Ollama responder "model not found", execute `ollama pull <model>`.
+
+## Próximos passos recomendados
+
+- Extrair um `IOllamaClient` para isolar a chamada HTTP e facilitar testes unitários.
+- Adicionar testes xUnit para a lógica de limpeza/deduplicação de hashtags.
+- Limpar ou arquivar a pasta `backup_old_files/` se não for mais necessária.
+
+---
+
+Se quiser, eu atualizo este README com comandos específicos para gravação de vídeo (roteiro curto) ou crio os testes/cliente `IOllamaClient` — diga qual próximo passo você prefere.
 
